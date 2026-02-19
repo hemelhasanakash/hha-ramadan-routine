@@ -60,7 +60,7 @@
     <div class="max-w-[1500px] mx-auto mb-6 flex flex-wrap gap-2 no-print justify-center md:justify-end">
         <button onclick="downloadPNG()" class="bg-black text-white px-6 py-2 rounded-full text-sm font-bold shadow-lg hover:scale-105 transition-transform flex items-center gap-2">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/><path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z"/></svg>
-            Save High-Res PNG
+            Save Screenshot
         </button>
         <button onclick="window.print()" class="bg-white text-black border-2 border-black px-6 py-2 rounded-full text-sm font-bold shadow-lg hover:bg-slate-50 transition-colors">Print PDF</button>
     </div>
@@ -348,39 +348,25 @@
         }
 
         async function downloadPNG() {
-            // New logic: Clone and expand to guarantee desktop layout in screenshot
-            const original = document.getElementById('capture-area');
-            const clone = original.cloneNode(true);
+            const area = document.getElementById('capture-area');
             
-            // Force the clone to be wide enough for PC view, regardless of current screen
-            clone.style.width = "1500px";
-            clone.style.position = "absolute";
-            clone.style.top = "-9999px";
-            clone.style.left = "0";
-            
-            document.body.appendChild(clone);
-            
-            // Wait briefly for DOM to settle
-            await new Promise(resolve => setTimeout(resolve, 100));
-
+            // User requested to keep the device format (Phone vs PC)
+            // We simply capture the element as it is currently rendered.
             try {
-                const canvas = await html2canvas(clone, { 
-                    scale: 2, // High resolution
+                const canvas = await html2canvas(area, { 
+                    scale: 3, // High resolution for clear text
                     useCORS: true,
-                    windowWidth: 1500,
-                    height: clone.scrollHeight,
-                    backgroundColor: "#ffffff"
+                    backgroundColor: "#ffffff",
+                    // We capture what is visible on screen (filters included, matching user request for "whole page")
                 });
                 
                 const link = document.createElement('a');
-                link.download = `Econ_Ramadan_Schedule.png`;
+                link.download = `Econ_Ramadan_Schedule_Snapshot.png`;
                 link.href = canvas.toDataURL('image/png');
                 link.click();
             } catch (err) {
                 console.error("Screenshot failed:", err);
                 alert("Failed to generate image. Please try again.");
-            } finally {
-                document.body.removeChild(clone);
             }
         }
 
